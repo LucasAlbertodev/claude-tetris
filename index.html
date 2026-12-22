@@ -31,12 +31,18 @@
           <canvas id="next-canvas" width="120" height="120"></canvas>
         </div>
 
-        <div class="panel-section">
+        <div class="panel-section appearance">
           <span class="label">TEMA</span>
           <button id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro">
             <span class="track"></span>
             <span class="switch-label">Tema claro</span>
           </button>
+          <div class="skin-selector" role="group" aria-label="Skin">
+            <button type="button" data-skin-option="retro" aria-pressed="true">Retro</button>
+            <button type="button" data-skin-option="neon" aria-pressed="false">Neon</button>
+            <button type="button" data-skin-option="pastel" aria-pressed="false">Pastel</button>
+            <button type="button" data-skin-option="pixel" aria-pressed="false">Pixel art</button>
+          </div>
         </div>
 
         <div class="panel-section controls">
@@ -65,6 +71,7 @@
 
   <script src="scoring.js"></script>
   <script src="feedback.js"></script>
+  <script src="skins.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -34,6 +34,109 @@
   --switch-off: #c0c4d6;
 }
 
+/* ---- Skins (retro usa las variables de arriba, claras u oscuras) ---- */
+[data-skin="neon"] {
+  --bg: #000000;
+  --text: #e8f9ff;
+  --accent: #00f0ff;
+  --accent-hover: #7df7ff;
+  --border: #1d4a5c;
+  --board-bg: #000000;
+  --grid: #10222c;
+  --shadow: rgba(0, 240, 255, 0.35);
+  --label: #7fa9b8;
+  --muted: #9fc4d1;
+  --kbd-bg: #07141b;
+  --kbd-border: #1d4a5c;
+  --kbd-text: #c9f4ff;
+  --overlay-bg: rgba(0, 0, 0, 0.8);
+  --switch-off: #1d4a5c;
+}
+
+[data-skin="pastel"] {
+  --bg: #fbeef4;
+  --text: #43365c;
+  --accent: #7a55b0;
+  --accent-hover: #8f6cc4;
+  --border: #d9c2e3;
+  --board-bg: #fffafd;
+  --grid: #f0e4f3;
+  --shadow: rgba(122, 85, 176, 0.2);
+  --label: #75618f;
+  --muted: #66557f;
+  --kbd-bg: #f3e4fa;
+  --kbd-border: #cfb3e0;
+  --kbd-text: #4f3d6b;
+  --overlay-bg: rgba(251, 238, 244, 0.85);
+  --switch-off: #cfb3e0;
+}
+
+[data-skin="pixel"] {
+  --bg: #1d2b53;
+  --text: #fff1e8;
+  --accent: #ffec27;
+  --accent-hover: #fff59a;
+  --border: #5f6fa8;
+  --board-bg: #0d1330;
+  --grid: #1c2650;
+  --shadow: rgba(0, 0, 0, 0.6);
+  --label: #aab4de;
+  --muted: #c2c3c7;
+  --kbd-bg: #2b3a67;
+  --kbd-border: #5f6fa8;
+  --kbd-text: #fff1e8;
+  --overlay-bg: rgba(13, 19, 48, 0.82);
+  --switch-off: #5f6fa8;
+}
+
+[data-skin="pastel"] #overlay-title {
+  color: #b23a62; /* el rojo suave no se lee sobre el fondo claro */
+}
+
+/* queda por encima de los overlays: la skin se cambia también en pausa y game over */
+.appearance {
+  position: relative;
+  z-index: 1;
+}
+
+/* centra el contenido sobre el tablero para que no pise la sección TEMA */
+.overlay {
+  padding-right: 180px; /* panel (160px) + separación (20px) */
+}
+
+.skin-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.skin-selector button {
+  background: var(--kbd-bg);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 4px 2px;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--kbd-text);
+  cursor: pointer;
+}
+
+.skin-selector button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.skin-selector button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-switch:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
