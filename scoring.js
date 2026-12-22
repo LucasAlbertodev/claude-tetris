@@ -71,7 +71,16 @@ const Scoring = (() => {
     return occupied.length >= 3;
   }
 
-  return { initialState, resolvePlay, isTSpin };
+  function levelFor(lines, startLevel) {
+    return startLevel + Math.floor(lines / 10);
+  }
+
+  // Milisegundos entre caídas por gravedad.
+  function dropIntervalFor(level) {
+    return Math.max(100, 1000 - (level - 1) * 90);
+  }
+
+  return { initialState, resolvePlay, isTSpin, levelFor, dropIntervalFor };
 })();
 
 if (typeof module !== 'undefined') module.exports = Scoring;

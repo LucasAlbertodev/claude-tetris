@@ -42,6 +42,15 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
+const pauseMenu = document.getElementById('pause-menu');
+const resumeBtn = document.getElementById('resume-btn');
+const pauseRestartBtn = document.getElementById('pause-restart-btn');
+const controlsBtn = document.getElementById('controls-btn');
+const pauseControls = document.getElementById('pause-controls');
+const startLevelSelect = document.getElementById('start-level');
+const gameContainer = document.querySelector('.game-container');
+let startLevel = 1; // nivel inicial de la partida en curso
+const freshKeys = new Set(); // teclas pulsadas desde la última vez que se abrió el menú
 const themeSwitch = document.getElementById('theme-switch');
 let gridColor = '#22222e';
 
@@ -163,8 +172,8 @@ function lockPiece() {
   if (cleared) {
     score += play.total;
     lines += cleared;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = Scoring.levelFor(lines, startLevel);
+    dropInterval = Scoring.dropIntervalFor(level);
     updateHUD();
   }
   feedback.handle(play.events);
@@ -261,15 +270,25 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
-    overlay.classList.add('hidden');
+    closePauseMenu();
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    freshKeys.clear();
+    pauseControls.hidden = true;
+    controlsBtn.setAttribute('aria-expanded', 'false');
+    pauseMenu.classList.remove('hidden');
+    gameContainer.inert = true; // Tab no sale del menú
+    resumeBtn.focus();
   }
+}
+
+function closePauseMenu() {
+  // Sin esto, un control oculto puede conservar el foco y recibir las flechas.
+  if (pauseMenu.contains(document.activeElement)) document.activeElement.blur();
+  pauseMenu.classList.add('hidden');
+  gameContainer.inert = false;
 }
 
 function loop(ts) {
@@ -294,10 +313,11 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  startLevel = Number(startLevelSelect.value);
+  level = Scoring.levelFor(lines, startLevel);
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = Scoring.dropIntervalFor(level);
   dropAccum = 0;
   scoringState = Scoring.initialState();
   feedback.clear();
@@ -306,12 +326,22 @@ function init() {
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  closePauseMenu();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
 
 document.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'Escape') { togglePause(); return; }
+  // Con el menú abierto, Espacio tampoco pulsa el botón que tiene el foco.
+  if (paused && e.code === 'Space' && e.target !== startLevelSelect) e.preventDefault();
+  // Una tecla que seguía pulsada al cerrar el menú no actúa hasta que se suelta.
+  if (!paused && !e.repeat) freshKeys.add(e.code);
+  if (e.repeat && !freshKeys.has(e.code)) {
+    if (e.code === 'Space') e.preventDefault(); // evita que la página se desplace
+    return;
+  }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -336,6 +366,20 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+resumeBtn.addEventListener('click', togglePause);
+pauseRestartBtn.addEventListener('click', init);
+controlsBtn.addEventListener('click', () => {
+  pauseControls.hidden = !pauseControls.hidden;
+  controlsBtn.setAttribute('aria-expanded', String(!pauseControls.hidden));
+});
+// Algunos navegadores activan el botón al soltar Espacio.
+pauseMenu.addEventListener('keyup', e => {
+  if (e.code === 'Space') e.preventDefault();
+});
+// Mantener pulsada P o Escape no debe abrir y cerrar el menú sin parar.
+window.addEventListener('keydown', e => {
+  if (e.repeat && (e.code === 'KeyP' || e.code === 'Escape')) e.stopPropagation();
+}, true);
 
 function setTheme(theme) {
   const light = theme === 'light';

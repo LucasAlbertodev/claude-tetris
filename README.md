@@ -89,7 +89,16 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
-| `P`       | Pausar / reanudar                 |
+| `P` o `Esc` | Abrir / cerrar el menú de pausa |
+
+El menú de pausa ofrece:
+
+- **Reanudar**: vuelve a la partida.
+- **Reiniciar**: empieza una partida nueva sin recargar la página.
+- **Ver controles**: despliega la lista de teclas dentro del menú.
+- **Nivel inicial** (1 a 10): se aplica a la próxima partida, no a la actual, y se conserva hasta recargar la página.
+
+Mientras el menú está abierto, las teclas del juego no hacen nada. Una tecla que siga pulsada al reanudar se ignora hasta soltarla.
 
 ---
 
@@ -120,7 +129,7 @@ Contiene el tablero, las piezas, el bucle y la entrada del jugador. A grandes ra
 - **Game loop** (`loop`): basado en `requestAnimationFrame`, acumula el tiempo transcurrido y baja la pieza una fila cuando se supera `dropInterval`.
 - **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa se elimina y se inserta una vacía en la cima.
 - **Puntuación**: al fijar una pieza, `lockPiece` pasa los hechos de la jugada a `scoring.js` y aplica el resultado. Aparte, el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
-- **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
+- **Nivel y velocidad**: el nivel es `nivel inicial + floor(líneas / 10)`; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos. Ambas fórmulas viven en `scoring.js`.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
 
 ### 4. `scoring.js`
