@@ -24,6 +24,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [4. `scoring.js`](#4-scoringjs)
     - [5. `feedback.js`](#5-feedbackjs)
     - [Flujo del juego](#flujo-del-juego)
+  - [Récords](#récords)
   - [Tests](#tests)
   - [Tecnologías](#tecnologías)
   - [Estructura del proyecto](#estructura-del-proyecto)
@@ -170,6 +171,22 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 
 ---
 
+## Récords
+
+El juego arranca en una pantalla de inicio con la tabla de récords: pulsa **Jugar** para empezar.
+
+| Dato            | Regla                                                             |
+| --------------- | ----------------------------------------------------------------- |
+| Top 5           | Si la puntuación entra, al terminar puedes guardarla con tu nombre |
+| Nombre          | Máximo 12 caracteres; si reinicias sin guardar, queda como `Anónimo` |
+| Mejor combo     | Máximo de limpiezas consecutivas, aunque la partida no entre       |
+| Líneas máximas  | Más líneas completadas en una sola partida                         |
+| Borrar récords  | Elimina todo; pide un segundo clic para confirmar                  |
+
+Los datos se guardan en `localStorage`, dentro de este navegador. Si no está disponible, solo duran hasta recargar la página. La lógica está en `records.js`.
+
+---
+
 ## Tests
 
 Las reglas de puntuación y el feedback se prueban con el _runner_ integrado de Node.js, sin instalar nada:
@@ -202,6 +219,7 @@ node --test
 ├── game.js         # Tablero, piezas, bucle y controles
 ├── scoring.js      # Reglas de puntuación (módulo puro)
 ├── feedback.js     # Mensajes y sonidos
+├── records.js      # Récords locales (localStorage)
 ├── tests/          # Tests con node --test
 └── README.md
 ```
