@@ -149,3 +149,15 @@ test('isTSpin cuenta paredes y suelo como esquinas ocupadas', () => {
   assert.equal(Scoring.isTSpin({ ...play, board: boardWith([[18, 4]]), x: 4, y: 18 }), true);
   assert.equal(Scoring.isTSpin({ ...play, board: boardWith([]), x: 4, y: 18 }), false);
 });
+
+test('levelFor: con nivel inicial 1 sube un nivel cada 10 líneas', () => {
+  assert.deepEqual([0, 9, 10, 25, 90].map(lines => Scoring.levelFor(lines, 1)), [1, 1, 2, 3, 10]);
+});
+
+test('levelFor: las líneas se suman al nivel inicial elegido', () => {
+  assert.deepEqual([0, 9, 10, 25].map(lines => Scoring.levelFor(lines, 5)), [5, 5, 6, 7]);
+});
+
+test('dropIntervalFor: baja 90 ms por nivel desde 1000 ms, con mínimo de 100 ms', () => {
+  assert.deepEqual([1, 2, 5, 10, 11, 12, 30].map(Scoring.dropIntervalFor), [1000, 910, 640, 190, 100, 100, 100]);
+});

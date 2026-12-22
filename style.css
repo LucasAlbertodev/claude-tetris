@@ -184,6 +184,75 @@ kbd {
   .feedback-message { animation-name: feedback-fade; }
 }
 
+/* ---- Menú de pausa ---- */
+#pause-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+#pause-menu button {
+  width: 180px;
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+#pause-menu button:hover {
+  border-color: var(--accent);
+}
+
+#pause-menu button:focus-visible,
+#start-level:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#pause-controls {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text);
+  text-align: left;
+}
+
+#pause-controls[hidden] {
+  display: none;
+}
+
+#pause-controls kbd {
+  margin-right: 4px;
+}
+
+.start-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+#start-level {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+.pause-hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+
 /* ---- Overlay ---- */
 .overlay {
   position: absolute;
