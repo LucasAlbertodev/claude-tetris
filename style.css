@@ -143,6 +143,47 @@ kbd {
   color: var(--kbd-text);
 }
 
+/* ---- Feedback de puntuación (sobre el tablero) ---- */
+.feedback {
+  position: absolute;
+  top: 120px;
+  left: 0;
+  width: 300px; /* ancho del tablero */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.feedback-message {
+  padding: 4px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--overlay-bg);
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  animation: feedback-pop 1.4s ease-out forwards;
+}
+
+@keyframes feedback-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  15% { opacity: 1; transform: scale(1.15); }
+  25%, 70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(-24px); }
+}
+
+@keyframes feedback-fade {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-message { animation-name: feedback-fade; }
+}
+
 /* ---- Overlay ---- */
 .overlay {
   position: absolute;

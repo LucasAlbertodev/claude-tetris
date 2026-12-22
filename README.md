@@ -21,7 +21,10 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [1. `index.html`](#1-indexhtml)
     - [2. `style.css`](#2-stylecss)
     - [3. `game.js`](#3-gamejs)
+    - [4. `scoring.js`](#4-scoringjs)
+    - [5. `feedback.js`](#5-feedbackjs)
     - [Flujo del juego](#flujo-del-juego)
+  - [Tests](#tests)
   - [Tecnologías](#tecnologías)
   - [Estructura del proyecto](#estructura-del-proyecto)
   - [Personalización](#personalización)
@@ -41,6 +44,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Pieza fantasma** (_ghost piece_): muestra dónde aterrizará la pieza actual.
 - **Vista previa** de la siguiente pieza.
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
+- **Combos** con multiplicador progresivo y bonus por **T-spin**, **B2B Tetris** y **Perfect Clear**, con mensajes y sonidos propios.
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
 
@@ -91,7 +95,7 @@ Después abre `http://localhost:8000` en el navegador.
 
 ## Cómo funciona
 
-El juego se compone de tres archivos que cooperan:
+El juego se compone de cinco archivos que cooperan:
 
 ### 1. `index.html`
 
@@ -107,7 +111,7 @@ Aporta el aspecto visual con estética _dark / retro arcade_: fondo oscuro, tipo
 
 ### 3. `game.js`
 
-Contiene toda la lógica del juego. A grandes rasgos:
+Contiene el tablero, las piezas, el bucle y la entrada del jugador. A grandes rasgos:
 
 - **Modelo del tablero**: una matriz `ROWS × COLS` donde cada celda guarda `0` (vacía) o un índice de color (1–8) que identifica la pieza.
 - **Piezas**: definidas como matrices cuadradas. Para rotar se calcula la transposición + reverso de filas (`rotateCW`).
@@ -115,9 +119,34 @@ Contiene toda la lógica del juego. A grandes rasgos:
 - **Wall kicks** (`tryRotate`): si la rotación choca, intenta desplazar la pieza ±1 y ±2 columnas antes de descartar el giro.
 - **Game loop** (`loop`): basado en `requestAnimationFrame`, acumula el tiempo transcurrido y baja la pieza una fila cuando se supera `dropInterval`.
 - **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa se elimina y se inserta una vacía en la cima.
-- **Puntuación**: usa la tabla clásica `[0, 100, 300, 500, 800]` multiplicada por el nivel actual; el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
+- **Puntuación**: al fijar una pieza, `lockPiece` pasa los hechos de la jugada a `scoring.js` y aplica el resultado. Aparte, el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
 - **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
+
+### 4. `scoring.js`
+
+Módulo puro con todas las reglas de puntuación por limpieza:
+
+```
+total = base × multiplicador + T-spin + B2B + Perfect Clear
+```
+
+| Componente     | Valor                                                                      |
+| -------------- | -------------------------------------------------------------------------- |
+| Base           | `[0, 100, 300, 500, 800][líneas] × nivel`                                  |
+| Multiplicador  | Limpiezas consecutivas: la 1.ª vale `x1`, la 2.ª `x2`, la 3.ª `x3`… sin tope |
+| T-spin         | `400 × líneas × nivel`, solo si limpia líneas                              |
+| B2B Tetris     | `400 × nivel`, desde el segundo Tetris de la cadena                        |
+| Perfect Clear  | `1000 × nivel`, si el tablero queda vacío                                  |
+
+- El multiplicador afecta **solo a la base**. Los bonus se acumulan entre sí y se suman una única vez.
+- Se usa el nivel **previo** a la limpieza.
+- Una pieza que no limpia líneas reinicia el combo, pero **no** rompe la cadena B2B. Una limpieza de 1 a 3 líneas sí la rompe, aunque sea T-spin.
+- Hay T-spin cuando la última acción de una T fue un giro y al menos 3 de las 4 esquinas alrededor de su centro están ocupadas (paredes y suelo cuentan). No se distinguen los _mini_ T-spins.
+
+### 5. `feedback.js`
+
+Convierte los eventos de `scoring.js` en mensajes sobre el tablero y sonidos sintetizados con Web Audio. No contiene reglas de puntuación, y si el DOM o el audio fallan el juego continúa.
 
 ### Flujo del juego
 
@@ -141,12 +170,23 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 
 ---
 
+## Tests
+
+Las reglas de puntuación y el feedback se prueban con el _runner_ integrado de Node.js, sin instalar nada:
+
+```bash
+node --test
+```
+
+---
+
 ## Tecnologías
 
 - **HTML5** — marcado y dos elementos `<canvas>` (tablero y vista previa).
 - **CSS3** — _flexbox_, variables de color, `backdrop-filter` y `box-shadow`.
 - **JavaScript (ES6+) vanilla** — `const`/`let`, _arrow functions_, _spread operator_, `Array.from`, _template literals_…
 - **Canvas 2D API** — para todo el renderizado del juego.
+- **Web Audio API** — para los efectos de sonido, sin archivos de audio.
 - **`requestAnimationFrame`** — para el bucle de juego sincronizado con el navegador.
 
 **Sin dependencias.** No hay `package.json`, ni bundler, ni transpilador.
@@ -159,7 +199,10 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
-├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── game.js         # Tablero, piezas, bucle y controles
+├── scoring.js      # Reglas de puntuación (módulo puro)
+├── feedback.js     # Mensajes y sonidos
+├── tests/          # Tests con node --test
 └── README.md
 ```
 
@@ -176,8 +219,9 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
 | `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
 | `NUT_CHANCE`   | Probabilidad de que salga la tuerca      | `0.05`                |
-| `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
+
+Las constantes de puntuación (`LINE_SCORES`, `T_SPIN_BONUS`, `B2B_BONUS` y `PERFECT_CLEAR_BONUS`) están en `scoring.js`.
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
 
