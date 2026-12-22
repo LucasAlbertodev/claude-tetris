@@ -200,9 +200,9 @@ node --test
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
 ├── game.js         # Tablero, piezas, bucle y controles
+├── skins.js        # Paletas y dibujo de bloques de cada skin
 ├── scoring.js      # Reglas de puntuación (módulo puro)
 ├── feedback.js     # Mensajes y sonidos
-├── skins.js        # Paletas y dibujo de bloques de cada skin
 ├── tests/          # Tests con node --test
 └── README.md
 ```

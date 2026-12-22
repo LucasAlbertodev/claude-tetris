@@ -99,6 +99,11 @@
   z-index: 1;
 }
 
+/* centra el contenido sobre el tablero para que no pise la sección TEMA */
+.overlay {
+  padding-right: 180px; /* panel (160px) + separación (20px) */
+}
+
 .skin-selector {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -359,13 +359,6 @@ themeSwitch.addEventListener('click', () => {
   themeSwitch.blur(); // evita que Espacio vuelva a activar el switch
 });
 
-skinButtons.forEach(button => {
-  button.addEventListener('click', () => {
-    setSkin(button.dataset.skinOption);
-    button.blur(); // las teclas del juego no deben quedarse en el selector
-  });
-});
-
 init();
 let savedTheme = 'dark'; // oscuro por defecto
 try { savedTheme = localStorage.getItem('theme') || 'dark'; } catch (e) {}
@@ -373,3 +366,10 @@ setTheme(savedTheme);
 let savedSkin = null; // sin preferencia: Skins resuelve a retro
 try { savedSkin = localStorage.getItem('skin'); } catch (e) {}
 setSkin(savedSkin);
+
+skinButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    setSkin(button.dataset.skinOption);
+    button.blur(); // las teclas del juego no deben quedarse en el selector
+  });
+});
