@@ -309,6 +309,7 @@ function setTheme(theme) {
   else delete document.documentElement.dataset.theme;
   themeSwitch.setAttribute('aria-checked', light);
   gridColor = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim();
+  try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch (e) {}
   draw(); // refresca el tablero también en pausa / game over
 }
 
@@ -318,4 +319,6 @@ themeSwitch.addEventListener('click', () => {
 });
 
 init();
-setTheme('dark'); // oscuro por defecto
+let savedTheme = 'dark'; // oscuro por defecto
+try { savedTheme = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+setTheme(savedTheme);
