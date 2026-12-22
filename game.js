@@ -13,6 +13,7 @@ const COLORS = [
   '#e57373', // Z - red
   '#90caf9', // J - pale blue
   '#ffb74d', // L - orange
+  '#90a4ae', // Tuerca - steel gray
 ];
 
 const PIECES = [
@@ -24,9 +25,11 @@ const PIECES = [
   [[5,5,0],[0,5,5],[0,0,0]],                  // Z
   [[6,0,0],[6,6,6],[0,0,0]],                  // J
   [[0,0,7],[7,7,7],[0,0,0]],                  // L
+  [[8,8,8],[8,0,8],[8,8,8]],                  // Tuerca (hueco vacío en el centro)
 ];
 
-const LINE_SCORES = [0, 100, 300, 500, 800];
+const NUT = 8;
+const NUT_CHANCE = 0.05; // probabilidad de que salga la tuerca
 
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
@@ -42,14 +45,20 @@ const restartBtn = document.getElementById('restart-btn');
 const themeSwitch = document.getElementById('theme-switch');
 let gridColor = '#22222e';
 
+const feedback = createFeedback({
+  root: document.getElementById('feedback'),
+  AudioContextClass: window.AudioContext || window.webkitAudioContext,
+});
+
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let scoringState, lastActionWasRotation;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
 }
 
 function randomPiece() {
-  const type = Math.floor(Math.random() * 7) + 1;
+  const type = Math.random() < NUT_CHANCE ? NUT : Math.floor(Math.random() * 7) + 1;
   const shape = PIECES[type].map(row => [...row]);
   return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
 }
@@ -83,9 +92,16 @@ function tryRotate() {
     if (!collide(rotated, current.x + kick, current.y)) {
       current.shape = rotated;
       current.x += kick;
+      lastActionWasRotation = true;
       return;
     }
   }
+}
+
+function moveHorizontal(dx) {
+  if (collide(current.shape, current.x + dx, current.y)) return;
+  current.x += dx;
+  lastActionWasRotation = false;
 }
 
 function merge() {
@@ -105,13 +121,7 @@ function clearLines() {
       r++;
     }
   }
-  if (cleared) {
-    lines += cleared;
-    score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
-    updateHUD();
-  }
+  return cleared;
 }
 
 function ghostY() {
@@ -122,6 +132,7 @@ function ghostY() {
 
 function hardDrop() {
   const gy = ghostY();
+  if (gy !== current.y) lastActionWasRotation = false;
   score += (gy - current.y) * 2;
   current.y = gy;
   lockPiece();
@@ -130,6 +141,7 @@ function hardDrop() {
 function softDrop() {
   if (!collide(current.shape, current.x, current.y + 1)) {
     current.y++;
+    lastActionWasRotation = false;
     score += 1;
     updateHUD();
   } else {
@@ -138,14 +150,31 @@ function softDrop() {
 }
 
 function lockPiece() {
+  const tSpin = Scoring.isTSpin({ ...current, board, lastActionWasRotation });
   merge();
-  clearLines();
+  const cleared = clearLines();
+  const play = Scoring.resolvePlay({
+    lines: cleared,
+    level, // nivel previo a la limpieza
+    tSpin,
+    boardEmpty: board.every(row => row.every(v => v === 0)),
+  }, scoringState);
+  scoringState = play.state;
+  if (cleared) {
+    score += play.total;
+    lines += cleared;
+    level = Math.floor(lines / 10) + 1;
+    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    updateHUD();
+  }
+  feedback.handle(play.events);
   spawn();
 }
 
 function spawn() {
   current = next;
   next = randomPiece();
+  lastActionWasRotation = false;
   if (collide(current.shape, current.x, current.y)) {
     endGame();
   }
@@ -232,6 +261,7 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    overlay.classList.add('hidden');
     lastTime = performance.now();
     loop(lastTime);
   } else {
@@ -250,6 +280,7 @@ function loop(ts) {
     dropAccum = 0;
     if (!collide(current.shape, current.x, current.y + 1)) {
       current.y++;
+      lastActionWasRotation = false;
     } else {
       lockPiece();
     }
@@ -268,6 +299,8 @@ function init() {
   gameOver = false;
   dropInterval = 1000;
   dropAccum = 0;
+  scoringState = Scoring.initialState();
+  feedback.clear();
   lastTime = performance.now();
   next = randomPiece();
   spawn();
@@ -282,10 +315,10 @@ document.addEventListener('keydown', e => {
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
-      if (!collide(current.shape, current.x - 1, current.y)) current.x--;
+      moveHorizontal(-1);
       break;
     case 'ArrowRight':
-      if (!collide(current.shape, current.x + 1, current.y)) current.x++;
+      moveHorizontal(1);
       break;
     case 'ArrowDown':
       softDrop();
