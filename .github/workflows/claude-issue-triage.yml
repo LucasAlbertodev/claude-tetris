@@ -60,10 +60,25 @@ jobs:
             Steps:
             1. Read both input files, and CLAUDE.md if it exists.
             2. Read the code related to the issue before drawing any conclusion.
-            3. Choose the labels that clearly apply, using their exact names. Return an
-               empty list if none applies.
+            3. Choose the labels with the label rules below, using their exact names.
             4. Write the diagnosis. Another developer will use it later to implement the
                solution, so be concrete and brief.
+
+            Label rules:
+            - Always return exactly one type label:
+              - `bug`: something that exists behaves or looks different from what is
+                expected, including wrong colors, text or layout.
+              - `enhancement`: something new, or a change to behavior that works as designed.
+              - `documentation`: only the README or other documentation has to change.
+              - `question`: it asks for information, or is too unclear to tell what to change.
+            - If the issue already has one of those type labels, return that same one.
+            - Add any of these only when its condition is met:
+              - `accessibility`: it affects people with disabilities, such as contrast,
+                keyboard use, screen readers or color blindness.
+              - `good first issue`: the solution is clear, small and in one place.
+              - `help wanted`: it needs outside knowledge or resources, such as testing on
+                specific devices.
+            - Use any other label in .triage/labels.json according to its description.
 
             Write the diagnosis in neutral, professional Spanish, as GitHub Markdown,
             with exactly these sections:
@@ -84,7 +99,7 @@ jobs:
             - If information is missing, ask for it in "Dudas abiertas" instead of guessing.
           claude_args: |
             --tools "Read,Glob,Grep"
-            --json-schema '{"type":"object","properties":{"labels":{"type":"array","items":{"type":"string"}},"diagnosis":{"type":"string","minLength":1}},"required":["labels","diagnosis"],"additionalProperties":false}'
+            --json-schema '{"type":"object","properties":{"labels":{"type":"array","items":{"type":"string"},"minItems":1},"diagnosis":{"type":"string","minLength":1}},"required":["labels","diagnosis"],"additionalProperties":false}'
 
       - name: Apply labels and publish diagnosis
         env:
@@ -106,6 +121,8 @@ jobs:
           if jq -e '.labels | length > 0' .triage/add-labels.json > /dev/null; then
             gh api --method POST "repos/$GH_REPO/issues/$ISSUE_NUMBER/labels" \
               --input .triage/add-labels.json > /dev/null
+          else
+            echo "::warning::Claude returned no label that exists in this repository."
           fi
 
           jq --arg marker "$marker" \
