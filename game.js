@@ -255,7 +255,8 @@ function loop(ts) {
     }
   }
   draw();
-  animId = requestAnimationFrame(loop);
+  // lockPiece() puede terminar la partida en este mismo frame
+  if (!gameOver) animId = requestAnimationFrame(loop);
 }
 
 function init() {
