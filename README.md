@@ -202,6 +202,7 @@ node --test
 ├── game.js         # Tablero, piezas, bucle y controles
 ├── scoring.js      # Reglas de puntuación (módulo puro)
 ├── feedback.js     # Mensajes y sonidos
+├── skins.js        # Paletas y dibujo de bloques de cada skin
 ├── tests/          # Tests con node --test
 └── README.md
 ```
@@ -210,6 +211,23 @@ node --test
 
 ## Personalización
 
+### Skins
+
+El selector de la sección **TEMA** del panel cambia la apariencia completa sin recargar, también en pausa o en Game Over. La elección se guarda en `localStorage` (clave `skin`).
+
+| Skin      | Aspecto                                  |
+| --------- | ---------------------------------------- |
+| Retro     | Bloques cuadrados de color plano         |
+| Neon      | Fondo negro y resplandor (`shadowBlur`)  |
+| Pastel    | Colores suaves y bordes redondeados      |
+| Pixel art | Textura de píxeles sobre cada bloque     |
+
+El interruptor de tema claro solo funciona con **Retro**. Con las demás skins queda desactivado, y la preferencia claro/oscuro se recupera al volver a Retro.
+
+Para añadir o ajustar una skin: su paleta y su función de dibujo están en `skins.js`, y los colores de la página en `style.css` (bloque `[data-skin="..."]`). Además necesita un botón con `data-skin-option` en `index.html`.
+
+### Parámetros
+
 Algunos parámetros fáciles de tunear en `game.js`:
 
 | Constante      | Significado                              | Por defecto           |
@@ -217,7 +235,6 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
 | `NUT_CHANCE`   | Probabilidad de que salga la tuerca      | `0.05`                |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 

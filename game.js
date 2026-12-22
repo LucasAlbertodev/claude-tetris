@@ -4,17 +4,8 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
-const COLORS = [
-  null,
-  '#4dd0e1', // I - cyan
-  '#ffd54f', // O - yellow
-  '#ba68c8', // T - purple
-  '#81c784', // S - green
-  '#e57373', // Z - red
-  '#90caf9', // J - pale blue
-  '#ffb74d', // L - orange
-  '#90a4ae', // Tuerca - steel gray
-];
+let activeSkin = Skins.get('retro');
+let COLORS = activeSkin.colors; // un color por tipo de pieza, según la skin
 
 const PIECES = [
   null,
@@ -43,6 +34,7 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeSwitch = document.getElementById('theme-switch');
+const skinButtons = document.querySelectorAll('[data-skin-option]');
 let gridColor = '#22222e';
 
 const feedback = createFeedback({
@@ -189,14 +181,7 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
-  context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  activeSkin.drawBlock(context, x, y, COLORS[colorIndex], size, alpha ?? 1);
 }
 
 function drawGrid() {
@@ -337,14 +322,36 @@ document.addEventListener('keydown', e => {
 
 restartBtn.addEventListener('click', init);
 
-function setTheme(theme) {
-  const light = theme === 'light';
-  if (light) document.documentElement.dataset.theme = 'light';
-  else delete document.documentElement.dataset.theme;
-  themeSwitch.setAttribute('aria-checked', light);
-  gridColor = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim();
-  try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch (e) {}
+let lightTheme = false; // preferencia de tema; solo se aplica con la skin Retro
+
+// Aplica skin y tema a la página y repinta tablero y vista previa.
+function applyAppearance() {
+  const root = document.documentElement;
+  const retro = activeSkin.id === 'retro';
+  root.dataset.skin = activeSkin.id;
+  if (retro && lightTheme) root.dataset.theme = 'light';
+  else delete root.dataset.theme;
+  themeSwitch.disabled = !retro;
+  themeSwitch.setAttribute('aria-checked', lightTheme);
+  skinButtons.forEach(button => {
+    button.setAttribute('aria-pressed', button.dataset.skinOption === activeSkin.id);
+  });
+  gridColor = getComputedStyle(root).getPropertyValue('--grid').trim();
   draw(); // refresca el tablero también en pausa / game over
+  drawNext();
+}
+
+function setTheme(theme) {
+  lightTheme = theme === 'light';
+  try { localStorage.setItem('theme', lightTheme ? 'light' : 'dark'); } catch (e) {}
+  applyAppearance();
+}
+
+function setSkin(id) {
+  activeSkin = Skins.get(id);
+  COLORS = activeSkin.colors;
+  try { localStorage.setItem('skin', activeSkin.id); } catch (e) {}
+  applyAppearance();
 }
 
 themeSwitch.addEventListener('click', () => {
@@ -352,7 +359,17 @@ themeSwitch.addEventListener('click', () => {
   themeSwitch.blur(); // evita que Espacio vuelva a activar el switch
 });
 
+skinButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    setSkin(button.dataset.skinOption);
+    button.blur(); // las teclas del juego no deben quedarse en el selector
+  });
+});
+
 init();
 let savedTheme = 'dark'; // oscuro por defecto
 try { savedTheme = localStorage.getItem('theme') || 'dark'; } catch (e) {}
 setTheme(savedTheme);
+let savedSkin = null; // sin preferencia: Skins resuelve a retro
+try { savedSkin = localStorage.getItem('skin'); } catch (e) {}
+setSkin(savedSkin);
