@@ -22,7 +22,7 @@ Three files: `index.html` (DOM: board canvas, side panel, overlay), `style.css` 
 
 Key invariants that span multiple functions:
 
-- **One integer means piece type and color.** `PIECES[type]` matrices store `type` (1–7) in their filled cells, `merge()` copies those values into `board`, and `drawBlock()` indexes `COLORS` with them. `0` is empty. Index `0` of `PIECES` and `COLORS` is `null`. Adding a piece means extending both arrays in step and updating the `* 7` in `randomPiece()`.
+- **One integer means piece type and color.** `PIECES[type]` matrices store `type` (1–8) in their filled cells, `merge()` copies those values into `board`, and `drawBlock()` indexes `COLORS` with them. `0` is empty. Index `0` of `PIECES` and `COLORS` is `null`. Adding a piece means extending both arrays in step and updating the draw in `randomPiece()`: types 1–7 are uniform, while type 8 (`NUT`, a 3×3 ring with an empty center) appears with probability `NUT_CHANCE`.
 - **`collide(shape, x, y)` is the single legality check** for moving, rotating (`tryRotate` tries kicks `[0, -1, 1, -2, 2]`), gravity, soft/hard drop, ghost projection (`ghostY`) and game-over detection (a freshly spawned piece colliding in `spawn()` calls `endGame()`). Cells above the board (`y < 0`) are allowed.
 - **Piece lifecycle:** `lockPiece()` → `merge()` → `clearLines()` (updates lines/score/level/`dropInterval`) → `spawn()` (promotes `next` to `current`, rolls a new `next`, redraws the preview).
 - **Game loop:** `loop()` runs on `requestAnimationFrame`, accumulates `dt` into `dropAccum`, and applies gravity when it reaches `dropInterval`. Pause and game over stop it via `cancelAnimationFrame(animId)`.
