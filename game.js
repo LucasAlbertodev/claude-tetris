@@ -48,7 +48,6 @@ const pauseRestartBtn = document.getElementById('pause-restart-btn');
 const controlsBtn = document.getElementById('controls-btn');
 const pauseControls = document.getElementById('pause-controls');
 const startLevelSelect = document.getElementById('start-level');
-const gameContainer = document.querySelector('.game-container');
 let startLevel = 1; // nivel inicial de la partida en curso
 const freshKeys = new Set(); // teclas pulsadas desde la última vez que se abrió el menú
 const themeSwitch = document.getElementById('theme-switch');
@@ -279,7 +278,6 @@ function togglePause() {
     pauseControls.hidden = true;
     controlsBtn.setAttribute('aria-expanded', 'false');
     pauseMenu.classList.remove('hidden');
-    gameContainer.inert = true; // Tab no sale del menú
     resumeBtn.focus();
   }
 }
@@ -288,7 +286,6 @@ function closePauseMenu() {
   // Sin esto, un control oculto puede conservar el foco y recibir las flechas.
   if (pauseMenu.contains(document.activeElement)) document.activeElement.blur();
   pauseMenu.classList.add('hidden');
-  gameContainer.inert = false;
 }
 
 function loop(ts) {
